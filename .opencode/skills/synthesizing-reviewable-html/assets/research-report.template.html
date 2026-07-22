@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Document Title] -- [Context or Product]</title>
+  <style>
+    /* ===== Reset and Base ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --color-bg: #ffffff;
+      --color-surface: #f8f9fa;
+      --color-border: #dee2e6;
+      --color-border-strong: #adb5bd;
+      --color-text: #212529;
+      --color-text-muted: #6c757d;
+      --color-link: #0060a0;
+      --color-link-visited: #551a8b;
+      --color-focus: #0060a0;
+      --color-focus-bg: #e8f0fe;
+      --color-heading: #1a1a2e;
+      --color-code-bg: #f1f3f5;
+      --color-sticky-bg: #f8f9fa;
+      --radius: 4px;
+      --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "Fira Code", "Consolas", monospace;
+      --font-size-base: 1rem;
+      --line-height: 1.6;
+      --sidebar-width: 240px;
+      --content-max: 860px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: var(--font-size-base);
+      line-height: var(--line-height);
+      color: var(--color-text);
+      background: var(--color-bg);
+    }
+
+    /* ===== Skip Link ===== */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 0;
+      z-index: 1000;
+      padding: 8px 16px;
+      background: var(--color-focus);
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 0 0 var(--radius) 0;
+    }
+
+    .skip-link:focus {
+      top: 0;
+    }
+
+    /* ===== Layout ===== */
+    .layout {
+      display: flex;
+      align-items: flex-start;
+      max-width: calc(var(--sidebar-width) + var(--content-max) + 64px);
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ===== Sticky TOC Sidebar ===== */
+    .toc-sidebar {
+      position: sticky;
+      top: 16px;
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      padding: 16px;
+      margin-right: 32px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      font-size: 0.875rem;
+    }
+
+    .toc-sidebar h2 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-text-muted);
+      margin: 0 0 8px;
+    }
+
+    .toc-sidebar ol,
+    .toc-sidebar ul {
+      margin: 0;
+      padding: 0 0 0 16px;
+    }
+
+    .toc-sidebar li {
+      margin: 4px 0;
+    }
+
+    .toc-sidebar a {
+      color: var(--color-text-muted);
+      text-decoration: none;
+    }
+
+    .toc-sidebar a:hover,
+    .toc-sidebar a:focus {
+      color: var(--color-link);
+      text-decoration: underline;
+    }
+
+    /* ===== Main Content ===== */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 32px 0;
+      max-width: var(--content-max);
+    }
+
+    /* ===== Document Header ===== */
+    .doc-header {
+      border-bottom: 2px solid var(--color-border);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+
+    .doc-header h1 {
+      margin: 0 0 16px;
+      font-size: 1.875rem;
+      color: var(--color-heading);
+      line-height: 1.25;
+    }
+
+    .doc-meta {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 6px 16px;
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    .doc-meta dt {
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    .doc-meta dd {
+      margin: 0;
+    }
+
+    /* ===== Headings ===== */
+    h1, h2, h3, h4, h5, h6 {
+      color: var(--color-heading);
+      line-height: 1.3;
+      margin-top: 2em;
+      margin-bottom: 0.5em;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+    }
+
+    h4 {
+      font-size: 1rem;
+    }
+
+    /* ===== Links ===== */
+    a {
+      color: var(--color-link);
+    }
+
+    a:visited {
+      color: var(--color-link-visited);
+    }
+
+    /* ===== Focus Ring ===== */
+    :focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    /* ===== Code ===== */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background: var(--color-code-bg);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    pre {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      background: var(--color-code-bg);
+      padding: 16px;
+      border-radius: var(--radius);
+      overflow-x: auto;
+      line-height: 1.5;
+      border: 1px solid var(--color-border);
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+    }
+
+    /* ===== Tables ===== */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      margin: 1em 0;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.9em;
+    }
+
+    caption {
+      caption-side: top;
+      text-align: left;
+      font-weight: 600;
+      padding: 8px 12px;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-text);
+    }
+
+    thead th {
+      background: var(--color-sticky-bg);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th, td {
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f0f4ff;
+    }
+
+    /* First column sticky for wide tables */
+    .table--wide thead th:first-child,
+    .table--wide tbody th:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--color-sticky-bg);
+      border-right: 2px solid var(--color-border-strong);
+    }
+
+    .table--wide thead th:first-child {
+      z-index: 3;
+    }
+
+    /* ===== Badges ===== */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 0.78em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge--verified      { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+    .badge--interpretation{ background: #fff3cd; color: #856404; border-color: #ffeeba; }
+    .badge--decision      { background: #cce5ff; color: #004085; border-color: #b8daff; }
+    .badge--open          { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+    .badge--deprecated    { background: #e2e3e5; color: #383d41; border-color: #d6d8db; }
+    .badge--draft         { background: #e2e3e5; color: #495057; border-color: #d6d8db; }
+    .badge--final         { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+
+    /* ===== Callouts ===== */
+    .callout {
+      padding: 12px 16px;
+      border-left: 4px solid #aaa;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 1.25em 0;
+    }
+
+    .callout--note     { background: #f0f7ff; border-color: #4a9eff; }
+    .callout--warning  { background: #fffbea; border-color: #f0b400; }
+    .callout--risk     { background: #fff0f0; border-color: #cc0000; }
+    .callout--decision { background: #f0fff4; border-color: #28a745; }
+
+    /* ===== Details / Summary ===== */
+    details {
+      margin: 1em 0;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 10px 14px;
+      font-weight: 600;
+      list-style: none;
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::before {
+      content: "+";
+      font-weight: 700;
+      color: var(--color-text-muted);
+      flex-shrink: 0;
+      width: 16px;
+    }
+
+    details[open] summary::before {
+      content: "-";
+    }
+
+    summary:hover {
+      background: #e9ecef;
+    }
+
+    .details-content {
+      padding: 12px 14px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    /* ===== Definition List for Doc Meta ===== */
+    dl {
+      margin: 0;
+    }
+
+    dt {
+      font-weight: 600;
+    }
+
+    dd {
+      margin-left: 0;
+      margin-bottom: 0.25em;
+    }
+
+    /* ===== Footnotes / Sources ===== */
+    sup a {
+      text-decoration: none;
+      font-size: 0.75em;
+      vertical-align: super;
+    }
+
+    sup a:hover {
+      text-decoration: underline;
+    }
+
+    /* ===== Figure ===== */
+    figure {
+      margin: 1.5em 0;
+      padding: 0;
+    }
+
+    figcaption {
+      font-size: 0.875em;
+      color: var(--color-text-muted);
+      margin-top: 8px;
+    }
+
+    /* ===== Print-only content ===== */
+    .print-only {
+      display: none;
+    }
+
+    /* ===== Reduced Motion ===== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ===== Responsive: Narrow Viewport ===== */
+    @media (max-width: 720px) {
+      .layout {
+        flex-direction: column;
+        padding: 0 12px;
+      }
+
+      .toc-sidebar {
+        position: static;
+        width: 100%;
+        margin: 0 0 24px;
+        padding: 12px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        max-height: none;
+        background: var(--color-surface);
+      }
+
+      .main-content {
+        padding: 16px 0;
+      }
+
+      .doc-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .doc-meta dt {
+        margin-top: 8px;
+      }
+    }
+
+    /* ===== Print Styles ===== */
+    @media print {
+      :root {
+        --color-text: #000;
+        --color-bg: #fff;
+        --color-surface: #fff;
+      }
+
+      html {
+        font-size: 10pt;
+      }
+
+      body {
+        color: #000;
+        background: #fff;
+      }
+
+      .skip-link,
+      .toc-sidebar {
+        display: none !important;
+      }
+
+      .layout {
+        display: block;
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .main-content {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .print-only {
+        display: block;
+      }
+
+      h2 {
+        page-break-before: always;
+      }
+
+      main > section:first-of-type h2 {
+        page-break-before: avoid;
+      }
+
+      h1 + *, h2 + * {
+        page-break-before: avoid;
+      }
+
+      h1, h2, h3, h4, h5, h6 {
+        page-break-after: avoid;
+        color: #000;
+      }
+
+      details,
+      details[open] {
+        border: none;
+      }
+
+      details > summary {
+        display: none;
+      }
+
+      details > .details-content,
+      details > *:not(summary) {
+        display: block;
+        padding: 0;
+        border: none;
+      }
+
+      table {
+        page-break-inside: avoid;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      thead th {
+        position: static;
+      }
+
+      .table--wide thead th:first-child,
+      .table--wide tbody th:first-child {
+        position: static;
+      }
+
+      .table-wrapper {
+        overflow: visible;
+        border: 1px solid #000;
+      }
+
+      a {
+        color: #000;
+        text-decoration: underline;
+      }
+
+      a[href]::after {
+        content: " (" attr(href) ")";
+        font-size: 0.8em;
+        color: #444;
+      }
+
+      a[href^="#"]::after {
+        content: "";
+      }
+
+      .callout {
+        border: 1px solid #000;
+        border-left-width: 4px;
+      }
+
+      .badge {
+        border: 1px solid #000;
+        background: #fff;
+        color: #000;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ===== Document Header ===== -->
+  <div class="layout">
+    <div class="main-content">
+      <header class="doc-header">
+        <h1>[Document Title]</h1>
+        <dl class="doc-meta">
+          <dt>Purpose</dt>
+          <dd>[Why this document exists -- one sentence]</dd>
+
+          <dt>Audience</dt>
+          <dd>[Who will read this: role, team, or stakeholder group]</dd>
+
+          <dt>Status</dt>
+          <dd><span class="badge badge--draft">Draft</span></dd>
+
+          <dt>Date</dt>
+          <dd><time datetime="YYYY-MM-DD">YYYY-MM-DD</time></dd>
+
+          <dt>Thesis</dt>
+          <dd>[One sentence: the central finding or recommendation]</dd>
+
+          <dt>Answer</dt>
+          <dd>[Two to four sentences answering the core question directly. State the conclusion here, not a promise to explain it later.]</dd>
+        </dl>
+      </header>
+    </div>
+  </div>
+
+  <!-- ===== Body Layout: Sidebar TOC + Content ===== -->
+  <div class="layout">
+
+    <!-- Sticky Table of Contents -->
+    <nav class="toc-sidebar" aria-label="Table of contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#executive-summary">Executive Summary</a></li>
+        <li><a href="#background">Background</a></li>
+        <li><a href="#verified-facts">Verified Facts</a></li>
+        <li><a href="#interpretation">Interpretation</a></li>
+        <li><a href="#options">Options</a></li>
+        <li><a href="#current-status">Current Status</a></li>
+        <li><a href="#open-questions">Open Questions</a></li>
+        <li><a href="#sources">Sources</a></li>
+        <li><a href="#appendix">Appendix</a></li>
+      </ol>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+
+      <!-- ===== Executive Summary ===== -->
+      <section id="executive-summary" aria-labelledby="h-executive-summary">
+        <h2 id="h-executive-summary">Executive Summary</h2>
+        <p>[State the conclusion in the first sentence. Follow with two to four supporting points. Write this section last but place it first.]</p>
+      </section>
+
+      <!-- ===== Background ===== -->
+      <section id="background" aria-labelledby="h-background">
+        <h2 id="h-background">Background</h2>
+        <p>[Context, scope, constraints, and prior decisions. Reference prior work by anchor link, not by repeating content.]</p>
+      </section>
+
+      <!-- ===== Verified Facts ===== -->
+      <section id="verified-facts" aria-labelledby="h-verified-facts">
+        <h2 id="h-verified-facts">Verified Facts</h2>
+        <p>The following statements are directly supported by cited sources. Each claim links to its source.</p>
+
+        <h3>[Fact Category A]</h3>
+        <ul>
+          <li>
+            [Fact statement.]
+            <sup><a href="#src-1" aria-label="Source 1">[1]</a></sup>
+          </li>
+          <li>
+            [Fact statement with code reference:]
+            <code>path/to/file.cs:42-58</code>
+            <sup><a href="#src-2" aria-label="Source 2">[2]</a></sup>
+          </li>
+        </ul>
+
+        <h3>[Fact Category B]</h3>
+        <ul>
+          <li>[Fact statement.] <sup><a href="#src-3" aria-label="Source 3">[3]</a></sup></li>
+        </ul>
+      </section>
+
+      <!-- ===== Interpretation ===== -->
+      <section id="interpretation" aria-labelledby="h-interpretation">
+        <h2 id="h-interpretation">Interpretation</h2>
+        <p>The following interpretations are inferred from the verified facts above. They are not direct observations.</p>
+
+        <aside class="callout callout--warning" aria-label="Interpretation notice">
+          <strong>Note:</strong> Items in this section are <span class="badge badge--interpretation">Interpretation</span> and should be treated as working hypotheses until verified.
+        </aside>
+
+        <ul>
+          <li>
+            <span class="badge badge--interpretation">Interpretation</span>
+            [Interpretation statement based on verified facts.]
+          </li>
+        </ul>
+      </section>
+
+      <!-- ===== Options ===== -->
+      <section id="options" aria-labelledby="h-options">
+        <h2 id="h-options">Options</h2>
+        <p>[Brief framing of the decision space and evaluation criteria.]</p>
+
+        <!-- Summary comparison table (2-3 key criteria) -->
+        <div class="table-wrapper" role="region" aria-label="Options summary" tabindex="0">
+          <table>
+            <caption>Options Summary</caption>
+            <thead>
+              <tr>
+                <th scope="col">Option</th>
+                <th scope="col">Key Advantage</th>
+                <th scope="col">Key Risk</th>
+                <th scope="col">Effort</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Option A</th>
+                <td>[Advantage]</td>
+                <td>[Risk]</td>
+                <td>[Low / Medium / High]</td>
+              </tr>
+              <tr>
+                <th scope="row">Option B</th>
+                <td>[Advantage]</td>
+                <td>[Risk]</td>
+                <td>[Low / Medium / High]</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>See the <a href="#appendix-full-options">full option comparison in the appendix</a> for all criteria.</p>
+
+        <h3>Option A: [Name]</h3>
+        <p>[Description, trade-offs, relevant evidence links.]</p>
+
+        <h3>Option B: [Name]</h3>
+        <p>[Description, trade-offs, relevant evidence links.]</p>
+      </section>
+
+      <!-- ===== Current Status (ONE instance only) ===== -->
+      <section id="current-status" aria-labelledby="h-current-status">
+        <h2 id="h-current-status">Current Status</h2>
+
+        <aside class="callout callout--decision" aria-label="Current status">
+          <strong><span class="badge badge--decision">Decision</span> [YYYY-MM-DD]:</strong>
+          [State the resolved decision or current leaning. Name the decision maker if known. If no decision has been made, state that clearly and reference Open Questions.]
+        </aside>
+
+        <p>[Any supporting rationale or conditions on the decision.]</p>
+      </section>
+
+      <!-- ===== Open Questions ===== -->
+      <section id="open-questions" aria-labelledby="h-open-questions">
+        <h2 id="h-open-questions">Open Questions</h2>
+        <p>Each item below requires resolution before the decision can be finalized.</p>
+
+        <ul>
+          <li>
+            <strong>[Question statement?]</strong>
+            Owner: [Name or role].
+            Target: [Date or milestone].
+          </li>
+          <li>
+            <strong>[Question statement?]</strong>
+            Owner: [Name or role].
+            Target: [Date or milestone].
+          </li>
+        </ul>
+      </section>
+
+      <!-- ===== Sources ===== -->
+      <section id="sources" aria-labelledby="h-sources">
+        <h2 id="h-sources">Sources</h2>
+        <ol>
+          <li id="src-1">
+            <cite>[Source title or description]</cite>.
+            <a href="[URL or file path]">[URL or file path]</a>.
+            Accessed <time datetime="YYYY-MM-DD">YYYY-MM-DD</time>.
+          </li>
+          <li id="src-2">
+            <cite>[Source title or description]</cite>.
+            <code>[path/to/file.cs:42-58]</code>.
+            Commit: <code>[short hash]</code>.
+          </li>
+          <li id="src-3">
+            <cite>[Source title or description]</cite>.
+            <a href="[URL]">[URL]</a>.
+          </li>
+        </ol>
+      </section>
+
+    </main><!-- /main -->
+  </div><!-- /layout -->
+
+  <!-- ===== Appendix (outside main layout for full width) ===== -->
+  <div class="layout">
+    <div style="width: var(--sidebar-width); flex-shrink: 0; margin-right: 32px;"></div>
+    <div class="main-content">
+
+      <section id="appendix" aria-labelledby="h-appendix">
+        <h2 id="h-appendix">Appendix</h2>
+
+        <!-- Full Options Comparison Table -->
+        <section id="appendix-full-options" aria-labelledby="h-appendix-full-options">
+          <h3 id="h-appendix-full-options">Full Option Comparison</h3>
+          <div
+            class="table-wrapper"
+            role="region"
+            aria-label="Full option comparison table"
+            tabindex="0"
+          >
+            <table class="table--wide">
+              <caption>Full Option Comparison (All Criteria)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Criterion</th>
+                  <th scope="col">Option A</th>
+                  <th scope="col">Option B</th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">[Criterion]</th>
+                  <td>[Value]</td>
+                  <td>[Value]</td>
+                  <td>[Notes or source link]</td>
+                </tr>
+                <tr>
+                  <th scope="row">[Criterion]</th>
+                  <td>[Value]</td>
+                  <td>[Value]</td>
+                  <td>[Notes or source link]</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Collapsible: Raw Data or Extended Details -->
+        <section aria-labelledby="h-appendix-raw">
+          <h3 id="h-appendix-raw">Extended Details</h3>
+          <details>
+            <summary>Expand raw data or supplementary material</summary>
+            <div class="details-content">
+              <p>[Extended content, raw benchmark data, logs, or additional tables go here. Never omit source data -- move it here if it is too large for the main flow.]</p>
+            </div>
+          </details>
+        </section>
+
+        <!-- Print-only URL list -->
+        <section class="print-only" aria-labelledby="h-appendix-urls">
+          <h3 id="h-appendix-urls">Full URLs (Print Reference)</h3>
+          <ol>
+            <li>[Source 1 title]: [full URL]</li>
+            <li>[Source 2 title]: [full URL]</li>
+          </ol>
+        </section>
+
+      </section><!-- /appendix -->
+
+      <footer style="margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--color-border); font-size: 0.8em; color: var(--color-text-muted);">
+        <p>Generated [YYYY-MM-DD]. Status: <span class="badge badge--draft">Draft</span>.</p>
+      </footer>
+
+    </div>
+  </div><!-- /layout -->
+
+  <script>
+    /* Expand all details elements before printing */
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('beforeprint', function () {
+        document.querySelectorAll('details').forEach(function (d) {
+          d.open = true;
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>
